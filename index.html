@@ -66,7 +66,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 @media(min-width:640px){.names{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .nm{min-width:0;display:flex;align-items:center;gap:8px;background:linear-gradient(var(--pbg,transparent),var(--pbg,transparent)),var(--input-bg);border:2px solid transparent;border-radius:14px;padding:6px 10px}
 .nm:focus-within{border-color:var(--text)}
-.nm .av{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--pfg,var(--line));color:var(--pbg,#fff)}
+.nm .av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;background:rgba(255,255,255,.7)}
 .nm input{flex:1;width:100%;min-width:0;background:none;border:0;outline:0;color:var(--pfg,var(--text));font:600 15px var(--ui);padding:4px 0}
 .nm input::placeholder{color:var(--pfg,var(--muted));font-weight:500;opacity:.92}
 
@@ -97,7 +97,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 
 .filter{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
 .filter::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 16px;font:700 14px var(--ui);cursor:pointer}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 16px;font:700 14px var(--ui);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
 .chip.pl{border-color:transparent}
 .chip.pl[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
@@ -112,16 +112,26 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 .court{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px;align-items:center;background:linear-gradient(90deg,var(--court),var(--court2));border-radius:14px;padding:14px 12px;position:relative;box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
 .team{display:flex;flex-direction:column;gap:7px;min-width:0}
 .vs{font-size:13px;font-weight:800;color:#0f2240;background:var(--hi);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;text-transform:uppercase}
-.p{border-radius:999px;padding:9px 10px;font-size:16px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;border:2px solid rgba(255,255,255,.9)}
+.p{border-radius:999px;padding:7px 10px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;border:2px solid rgba(255,255,255,.9)}
+.pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{flex:none;font-size:1.15em;line-height:1}
 .p.hl,.mini.hl{box-shadow:0 0 0 3px var(--text)}
 .pause{margin-top:10px;display:flex;align-items:center;gap:6px 8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .pause .tag{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--muted)}
-.mini{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.mini{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
 #plan{display:flex;flex-direction:column;gap:var(--gap)}
 .privacy{padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5}
 .privacy a{color:var(--muted);text-decoration:underline}
 .theme{margin-left:auto;align-self:flex-start;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;line-height:1;cursor:pointer;box-shadow:var(--shadow);display:grid;place-items:center;padding:0}
 .theme:active{transform:scale(.94)}
+.timer.stuck{padding:8px 12px;border-radius:18px;gap:6px;grid-template-columns:auto 1fr;align-items:center;justify-items:stretch;column-gap:12px}
+.timer.stuck .trow{grid-row:1;justify-content:flex-start}
+.timer.stuck .tdisp{font-size:38px;min-width:0}
+.timer.stuck .tadj{display:none}
+.timer.stuck .tbtns{justify-content:flex-end;flex-wrap:nowrap;gap:6px}
+.timer.stuck .tbtns button{padding:8px 12px}
+.timer.stuck .tbar{grid-column:1/-1;height:5px}
+#tsent{height:1px;margin-bottom:calc(-1px - var(--gap))}
 </style>
 </head>
 <body>
@@ -162,6 +172,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
     </div>
   </section>
 
+  <div id="tsent" aria-hidden="true"></div>
   <section class="timer" id="timer" aria-label="Timer">
     <div class="trow">
       <button class="tadj" id="tminus" aria-label="Decrease time by 1 minute">−</button>
@@ -209,6 +220,8 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
   };
 })();
 // One soft colour per player: background, text.
+// One animal per player slot (matches the colour), so players are recognisable without reading the name.
+const ICONS=["🦀","🐳","🐥","🐸","🦊","🐙"];
 const COLORS=[1,2,3,4,5,6].map(n=>({bg:`var(--p${n}-bg)`,fg:`var(--p${n}-fg)`}));
 // Ready-made fair rounds. Player indices are 1-based: [Team A, Team B]
 const SCHEDULES={
@@ -235,8 +248,9 @@ applyN();
 const name=i=>players[i-1];
 const col=i=>COLORS[i-1];
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pill=(i,hl)=>`<div class="p${hl?' hl':''}" style="background:${col(i).bg};color:${col(i).fg}">${esc(name(i))}</div>`;
-const mini=(i,hl)=>`<span class="mini${hl?' hl':''}" style="background:${col(i).bg};color:${col(i).fg}">${esc(name(i))}</span>`;
+const ic=i=>`<span class="ic" aria-hidden="true">${ICONS[i-1]}</span>`;
+const pill=(i,hl)=>`<div class="p${hl?' hl':''}" style="background:${col(i).bg};color:${col(i).fg}">${ic(i)}<span class="pn">${esc(name(i))}</span></div>`;
+const mini=(i,hl)=>`<span class="mini${hl?' hl':''}" style="background:${col(i).bg};color:${col(i).fg}">${ic(i)}${esc(name(i))}</span>`;
 
 // ---- Setup ----
 const filled=()=>inputs.map(s=>s.trim()).filter(Boolean);
@@ -249,7 +263,7 @@ function hint(){
 }
 function renderNames(){
   const el=$("names");
-  el.innerHTML=inputs.map((v,i)=>`<label class="nm" style="--pbg:${col(i+1).bg};--pfg:${col(i+1).fg}"><span class="av">${i+1}</span><input type="text" maxlength="14" data-i="${i}" placeholder="Player ${i+1}" value="${esc(v)}" aria-label="Name of player ${i+1}"></label>`).join("");
+  el.innerHTML=inputs.map((v,i)=>`<label class="nm" style="--pbg:${col(i+1).bg};--pfg:${col(i+1).fg}"><span class="av" aria-hidden="true">${ICONS[i]}</span><input type="text" maxlength="14" data-i="${i}" placeholder="Player ${i+1}" value="${esc(v)}" aria-label="Name of player ${i+1}"></label>`).join("");
   el.querySelectorAll("input").forEach(inp=>{
     inp.oninput=()=>{inputs[+inp.dataset.i]=inp.value;save();hint()};
     inp.onkeydown=e=>{if(e.key==="Enter")generate()};
@@ -291,7 +305,7 @@ function renderStats(){
 function renderFilter(){
   const f=document.getElementById("filter");
   f.innerHTML=`<button class="chip" aria-pressed="${sel===0}" data-p="0">All</button>`+
-   ALL.map(i=>`<button class="chip pl" aria-pressed="${sel===i}" data-p="${i}" style="background:${col(i).bg};color:${col(i).fg}">${esc(name(i))}</button>`).join("");
+   ALL.map(i=>`<button class="chip pl" aria-pressed="${sel===i}" data-p="${i}" style="background:${col(i).bg};color:${col(i).fg}">${ic(i)}${esc(name(i))}</button>`).join("");
   f.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{sel=+b.dataset.p;render()});
 }
 function renderInfo(){
@@ -300,7 +314,7 @@ function renderInfo(){
   const played=[],sat=[];
   GAMES.forEach(([a,b],k)=>{(a.includes(sel)||b.includes(sel)?played:sat).push(k+1)});
   el.className="info on";
-  el.innerHTML=`<b>${esc(name(sel))}</b> `+(sat.length?`plays in games ${played.join(", ")} and sits out in ${sat.join(", ")}.`:`plays in all ${played.length} games.`);
+  el.innerHTML=`<b>${ICONS[sel-1]} ${esc(name(sel))}</b> `+(sat.length?`plays in games ${played.join(", ")} and sits out in ${sat.join(", ")}.`:`plays in all ${played.length} games.`);
 }
 function renderGrid(){
   document.getElementById("grid").innerHTML=GAMES.map(([a,b],k)=>{
@@ -485,6 +499,14 @@ if(resumeRun){
   else{$("timer").classList.add("over");saveTimer()}
 }else if(wasOver){$("timer").classList.add("over")}
 showTimer();
+// Timer stays pinned at the top while scrolling and shrinks to one slim bar to leave room for the games.
+try{
+  const tm=$("timer");
+  new IntersectionObserver(([e])=>{
+    const room=document.documentElement.scrollHeight-innerHeight>300;
+    tm.classList.toggle("stuck",!e.isIntersecting&&room);
+  },{threshold:0}).observe($("tsent"));
+}catch(e){}
 </script>
 </body>
 </html>
