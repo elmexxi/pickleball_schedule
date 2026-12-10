@@ -133,6 +133,8 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 .timer.stuck .tadj{display:none}
 .timer.stuck .tbtns{justify-content:flex-end;flex-wrap:nowrap;gap:6px}
 .timer.stuck .tbtns button{padding:8px 12px}
+.thint{font-size:12px;line-height:1.4;color:#b4c6de;text-align:center;max-width:42em}
+.timer.stuck .thint,.timer.stuck #ttest{display:none}
 .timer.stuck .tbar{grid-column:1/-1;height:5px}
 #tsent{height:1px;margin-bottom:calc(-1px - var(--gap))}
 </style>
@@ -186,8 +188,10 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
       <button class="primary" id="tstart">Start</button>
       <button id="tstop" disabled>Stop</button>
       <button id="treset">Reset</button>
+      <button id="ttest" aria-label="Play a test sound">🔔 Test</button>
     </div>
     <div class="tbar"><i id="tfill"></i></div>
+    <p class="thint">The alarm sounds at 00:00, on most phones even with a locked screen. Tap 🔔 Test once to check your volume. Keep the browser open and avoid silent or battery-saver mode.</p>
   </section>
 
   <div class="empty" id="empty"><b>No schedule yet</b>Enter at least 4 names above and click “Generate schedule”.</div>
@@ -452,7 +456,7 @@ function tick(){
   if(remaining<=0){
     remaining=0;clearInterval(iv);iv=null;
     $("timer").classList.add("over");
-    if(!auOk)beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+    if(!auOk||!au||au.paused)beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
     saveTimer();
   }
   showTimer();
@@ -469,6 +473,14 @@ function adjust(d){
   if(iv!==null){endAt=Date.now()+remaining;startAlarmAudio()}
   showTimer();saveTimer();
 }
+$("ttest").onclick=()=>{
+  try{
+    const u=makeAlarmWav(0),a=new Audio(u);
+    a.onended=a.onerror=()=>URL.revokeObjectURL(u);
+    const p=a.play();if(p&&p.catch)p.catch(()=>beep());
+    try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
+  }catch(e){beep()}
+};
 $("tminus").onclick=()=>adjust(-MIN);
 $("tplus").onclick=()=>adjust(MIN);
 $("tstart").onclick=()=>{
