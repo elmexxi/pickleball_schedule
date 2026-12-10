@@ -66,7 +66,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 @media(min-width:640px){.names{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .nm{min-width:0;display:flex;align-items:center;gap:8px;background:linear-gradient(var(--pbg,transparent),var(--pbg,transparent)),var(--input-bg);border:2px solid transparent;border-radius:14px;padding:6px 10px}
 .nm:focus-within{border-color:var(--text)}
-.nm .av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;background:rgba(255,255,255,.7)}
+.ic{--s:26px;flex:none;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--s)*.62);line-height:1;background:rgba(255,255,255,.72)}
 .nm input{flex:1;width:100%;min-width:0;background:none;border:0;outline:0;color:var(--pfg,var(--text));font:600 15px var(--ui);padding:4px 0}
 .nm input::placeholder{color:var(--pfg,var(--muted));font-weight:500;opacity:.92}
 
@@ -94,10 +94,13 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 .timer.over .tbar i{background:var(--pause-over)}
 @keyframes flash{from{background:var(--timer-bg)}to{background:#6b2a0c}}
 @media(max-width:420px){.tdisp{font-size:46px}.trow{gap:10px}}
+@media(max-width:400px){header{gap:10px}.logo{width:48px;height:48px}h1{font-size:28px}.b1{font-size:12px}.theme{width:38px;height:38px}.p{padding-right:10px}}
 
 .filter{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
 .filter::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 16px;font:700 14px var(--ui);cursor:pointer}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 16px;font:700 14px var(--ui);cursor:pointer}
+.chip.pl{padding:4px 16px 4px 4px}
+.chip.pl .ic{--s:24px}
 .chip[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
 .chip.pl{border-color:transparent}
 .chip.pl[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
@@ -112,13 +115,13 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 .court{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px;align-items:center;background:linear-gradient(90deg,var(--court),var(--court2));border-radius:14px;padding:14px 12px;position:relative;box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
 .team{display:flex;flex-direction:column;gap:7px;min-width:0}
 .vs{font-size:13px;font-weight:800;color:#0f2240;background:var(--hi);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;text-transform:uppercase}
-.p{border-radius:999px;padding:7px 10px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;border:2px solid rgba(255,255,255,.9)}
-.pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ic{flex:none;font-size:1.15em;line-height:1}
+.p{border-radius:999px;padding:4px 14px 4px 4px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;min-width:0;border:2px solid rgba(255,255,255,.9)}
+.pn{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p.hl,.mini.hl{box-shadow:0 0 0 3px var(--text)}
 .pause{margin-top:10px;display:flex;align-items:center;gap:6px 8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .pause .tag{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--muted)}
-.mini{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.mini{border-radius:999px;padding:2px 12px 2px 2px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.mini .ic{--s:20px}
 #plan{display:flex;flex-direction:column;gap:var(--gap)}
 .privacy{padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5}
 .privacy a{color:var(--muted);text-decoration:underline}
@@ -263,7 +266,7 @@ function hint(){
 }
 function renderNames(){
   const el=$("names");
-  el.innerHTML=inputs.map((v,i)=>`<label class="nm" style="--pbg:${col(i+1).bg};--pfg:${col(i+1).fg}"><span class="av" aria-hidden="true">${ICONS[i]}</span><input type="text" maxlength="14" data-i="${i}" placeholder="Player ${i+1}" value="${esc(v)}" aria-label="Name of player ${i+1}"></label>`).join("");
+  el.innerHTML=inputs.map((v,i)=>`<label class="nm" style="--pbg:${col(i+1).bg};--pfg:${col(i+1).fg}"><span class="ic" style="--s:30px" aria-hidden="true">${ICONS[i]}</span><input type="text" maxlength="14" data-i="${i}" placeholder="Player ${i+1}" value="${esc(v)}" aria-label="Name of player ${i+1}"></label>`).join("");
   el.querySelectorAll("input").forEach(inp=>{
     inp.oninput=()=>{inputs[+inp.dataset.i]=inp.value;save();hint()};
     inp.onkeydown=e=>{if(e.key==="Enter")generate()};
