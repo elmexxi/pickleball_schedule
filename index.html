@@ -133,9 +133,8 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 .timer.stuck .tadj{display:none}
 .timer.stuck .tbtns{justify-content:flex-end;flex-wrap:nowrap;gap:6px}
 .timer.stuck .tbtns button{padding:8px 12px}
-.thint{font-size:12px;line-height:1.4;color:#b4c6de;text-align:center;max-width:42em}
 .tlink{background:none;border:0;color:var(--hi);font:600 13px var(--ui);text-decoration:underline;cursor:pointer;padding:2px 4px}
-.timer.stuck .thint,.timer.stuck #ttest,.timer.stuck .tlink{display:none}
+.timer.stuck #ttest,.timer.stuck .tlink{display:none}
 .timer.stuck .tbar{grid-column:1/-1;height:5px}
 #tsent{height:1px;margin-bottom:calc(-1px - var(--gap))}
 </style>
@@ -192,9 +191,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
       <button id="ttest" aria-label="Play a test sound">🔔 Test</button>
     </div>
     <div class="tbar"><i id="tfill"></i></div>
-    <p class="thint">The alarm sounds at 00:00, on most phones even with a locked screen. Tap 🔔 Test once to check your volume. Keep the browser open and avoid silent or battery-saver mode.</p>
     <button class="tlink" id="tclock" type="button" hidden>📱 Also set the phone’s Clock timer</button>
-    <p class="thint" id="tclockmsg" hidden>If your Clock app did not open, tell your assistant: “Set a timer for <span id="tclockmin"></span> minutes.”</p>
   </section>
 
   <div class="empty" id="empty"><b>No schedule yet</b>Enter at least 4 names above and click “Generate schedule”.</div>
@@ -485,13 +482,11 @@ $("ttest").onclick=()=>{
   }catch(e){beep()}
 };
 // Android only: asks the Clock app to start a timer with the remaining time. The Clock app rings reliably,
-// also on a locked phone. If the phone refuses the request nothing happens, so a hint is shown.
+// also on a locked phone. If the phone refuses the request, nothing happens.
 if(/Android/i.test(navigator.userAgent))$("tclock").hidden=false;
 $("tclock").onclick=()=>{
   const ms=iv!==null?Math.max(0,endAt-Date.now()):(remaining>0?remaining:DUR);
   const secs=Math.max(1,Math.round(ms/1000));
-  $("tclockmin").textContent=Math.max(1,Math.round(secs/60));
-  $("tclockmsg").hidden=false;
   location.href="intent:#Intent;action=android.intent.action.SET_TIMER;i.android.intent.extra.alarm.LENGTH="+secs+";S.android.intent.extra.alarm.MESSAGE=Pickleball;B.android.intent.extra.alarm.SKIP_UI=true;end";
 };
 $("tminus").onclick=()=>adjust(-MIN);
