@@ -133,7 +133,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 .timer.stuck .tadj{display:none}
 .timer.stuck .tbtns{justify-content:flex-end;flex-wrap:nowrap;gap:6px}
 .timer.stuck .tbtns button{padding:8px 12px}
-.timer.stuck #ttest,.timer.stuck #ttest10{display:none}
+.timer.stuck #ttest,.timer.stuck #tclock{display:none}
 .timer.stuck .tbar{grid-column:1/-1;height:5px}
 #tsent{height:1px;margin-bottom:calc(-1px - var(--gap))}
 </style>
@@ -188,7 +188,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
       <button id="tstop" disabled>Stop</button>
       <button id="treset">Reset</button>
       <button id="ttest" aria-label="Play a test sound">🔔 Test</button>
-      <button id="ttest10" aria-label="Play a test sound in 10 seconds, so you can lock the phone first">🔒 Test 10 s</button>
+      <button id="tclock" type="button" hidden>⏱ Phone timer</button>
     </div>
     <div class="tbar"><i id="tfill"></i></div>
   </section>
@@ -495,18 +495,20 @@ $("ttest").onclick=()=>{
     try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
   }catch(e){beep()}
 };
-// Same mechanism as the real alarm (hum, then jingle after 10 s) - tap it, lock the phone, listen.
-let testAu=null,testUrl=null;
-$("ttest10").onclick=()=>{
-  try{
-    if(testAu){testAu.pause();testAu=null}
-    if(testUrl)URL.revokeObjectURL(testUrl);
-    testUrl=makeAlarmWav(10000);testAu=new Audio(testUrl);
-    const p=testAu.play();if(p&&p.catch)p.catch(()=>{});
-    if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:"Pickleball test",artist:"Sound in 10 s"});navigator.mediaSession.playbackState="playing"}
-    const b=$("ttest10");b.disabled=true;let n=10;b.textContent="🔒 "+n;
-    const t=setInterval(()=>{n--;if(n>0)b.textContent="🔒 "+n;else{clearInterval(t);b.disabled=false;b.textContent="🔒 Test 10 s"}},1000);
-  }catch(e){}
+// Android: ask the Google Clock app to start a timer with the current time. The Clock app rings reliably, also when locked.
+// If the Clock app does not open, the button says so for a moment.
+if(/Android/i.test(navigator.userAgent))$("tclock").hidden=false;
+$("tclock").onclick=()=>{
+  const b=$("tclock"),label="⏱ Phone timer";
+  const ms=iv!==null?Math.max(0,endAt-Date.now()):(remaining>0?remaining:DUR);
+  const secs=Math.max(1,Math.round(ms/1000));
+  let left=false;const onVis=()=>{if(document.hidden)left=true};
+  document.addEventListener("visibilitychange",onVis);
+  setTimeout(()=>{
+    document.removeEventListener("visibilitychange",onVis);
+    if(!left){b.textContent="Clock app did not open";setTimeout(()=>{b.textContent=label},3500)}
+  },1500);
+  location.href="intent:#Intent;action=android.intent.action.SET_TIMER;package=com.google.android.deskclock;i.android.intent.extra.alarm.LENGTH="+secs+";S.android.intent.extra.alarm.MESSAGE=Pickleball;B.android.intent.extra.alarm.SKIP_UI=true;end";
 };
 $("tminus").onclick=()=>adjust(-MIN);
 $("tplus").onclick=()=>adjust(MIN);
