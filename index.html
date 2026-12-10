@@ -133,7 +133,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
 .timer.stuck .tadj{display:none}
 .timer.stuck .tbtns{justify-content:flex-end;flex-wrap:nowrap;gap:6px}
 .timer.stuck .tbtns button{padding:8px 12px}
-.timer.stuck #ttest,.timer.stuck #tclock{display:none}
+.timer.stuck #ttest,.timer.stuck #tclock,.timer.stuck #tsay{display:none}
 .timer.stuck .tbar{grid-column:1/-1;height:5px}
 #tsent{height:1px;margin-bottom:calc(-1px - var(--gap))}
 </style>
@@ -189,6 +189,7 @@ h1 span{background:var(--hi);color:#0f2240;padding:0 8px;border-radius:10px;marg
       <button id="treset">Reset</button>
       <button id="ttest" aria-label="Play a test sound">🔔 Test</button>
       <button id="tclock" type="button" hidden>⏱ Phone timer</button>
+      <button id="tsay" type="button" hidden>🗣 Ask Assistant</button>
     </div>
     <div class="tbar"><i id="tfill"></i></div>
   </section>
@@ -509,6 +510,21 @@ $("tclock").onclick=()=>{
     if(!left){b.textContent="Clock app did not open";setTimeout(()=>{b.textContent=label},3500)}
   },1500);
   location.href="intent:#Intent;action=android.intent.action.SET_TIMER;package=com.google.android.deskclock;i.android.intent.extra.alarm.LENGTH="+secs+";S.android.intent.extra.alarm.MESSAGE=Pickleball;B.android.intent.extra.alarm.SKIP_UI=true;end";
+};
+// Speaks "Hey Google, set a timer for N minutes" through the phone speaker so the phone's own assistant may pick it up.
+// Works only if the assistant listens while the page is speaking; many phones ignore their own speaker.
+if("speechSynthesis" in window&&/Android/i.test(navigator.userAgent))$("tsay").hidden=false;
+$("tsay").onclick=()=>{
+  try{
+    const ms=iv!==null?Math.max(0,endAt-Date.now()):(remaining>0?remaining:DUR);
+    const secs=Math.max(1,Math.round(ms/1000)),m=Math.floor(secs/60),r=secs%60;
+    const de=/^de/i.test(navigator.language||"");
+    const dur=de?(m?m+(m===1?" Minute":" Minuten"):"")+(m&&r?" und ":"")+(r?r+(r===1?" Sekunde":" Sekunden"):"")
+              :(m?m+(m===1?" minute":" minutes"):"")+(m&&r?" and ":"")+(r?r+(r===1?" second":" seconds"):"");
+    const u=new SpeechSynthesisUtterance(de?"Hey Google, stell einen Timer auf "+dur:"Hey Google, set a timer for "+dur);
+    u.lang=de?"de-DE":"en-US";u.volume=1;u.rate=.95;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
 };
 $("tminus").onclick=()=>adjust(-MIN);
 $("tplus").onclick=()=>adjust(MIN);
